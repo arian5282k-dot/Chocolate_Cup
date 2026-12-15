@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شکلات زیر لیوانی</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#29221d;color:white;font-family:Tahoma,Arial;overflow:hidden}
+header{text-align:center;padding:14px;background:#211914;border-bottom:2px solid #73513b}
+header h1{margin:0;font-size:24px}
+header p{font-size:12px;color:#cbb6a5}
+#menu,#result{position:fixed;inset:0;background:#211914;display:flex;align-items:center;justify-content:center;z-index:10}
+.menuBox,.resultBox{width:90%;max-width:380px;background:#3a2a20;padding:25px;border:1px solid #80604a;border-radius:20px;text-align:center}
+.menuBox h2{font-size:27px}
+.difficulties{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}
+button{border:0;border-radius:10px;padding:14px;font-size:15px;font-family:inherit;cursor:pointer}
+.level{background:#5b4332;color:white;border:1px solid #92725a}
+.level.active{background:#b9783e;border-color:#ffc78d}
+.start{background:#d58b45;color:#28180e;width:100%;font-weight:bold}
+#gameArea{height:calc(100dvh - 100px);display:flex;align-items:center;justify-content:center;padding:12px}
+.table{width:min(94vw,600px);aspect-ratio:1/1;max-height:72vh;background:radial-gradient(ellipse at center,#a8754b,#885536 65%,#563624);border:12px solid #432b1d;border-radius:25px;box-shadow:0 12px 35px #0009,inset 0 0 20px #382016;position:relative;overflow:hidden}
+.table:before{content:"";position:absolute;inset:12px;border:2px solid #d5a77b55;border-radius:12px;pointer-events:none}
+#chocolateAlone{position:absolute;z-index:2;width:48px;height:39px;background:linear-gradient(140deg,#a45c31,#4b2111);border:3px solid #c48650;border-radius:9px;box-shadow:inset 0 3px 4px #e5a56a55,0 6px 9px #2b150c77;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);transition:opacity .4s}
+#chocolateAlone:after{content:"";position:absolute;left:8px;top:7px;width:7px;height:5px;border-radius:50%;background:#e2a36e}
+
+#cups{position:absolute;inset:0;z-index:3}
+.cup{
+ position:absolute;
+ width:25%;
+ height:37%;
+ max-height:175px;
+ top:50%;
+ left:50%;
+ transform:translate(-50%,-50%);
+ cursor:pointer;
+ filter:drop-shadow(2px 7px 5px #29180e88);
+ transition:left .8s cubic-bezier(.45,0,.25,1),top .8s cubic-bezier(.45,0,.25,1);
+}
+.cupBody{position:absolute;inset:0;background:linear-gradient(90deg,#9e8c70,#eee3ce 30%,#fff8e9 55%,#c9b99b);clip-path:polygon(25% 0,75% 0,100% 90%,0 90%)}
+.cupBase{position:absolute;top:0;left:25%;width:50%;height:17%;border-radius:50%;background:radial-gradient(ellipse at 35% 30%,#fffdf2,#d5c6a9 65%,#9f8c70);border:2px solid #b5a488;z-index:2}
+.cupRim{position:absolute;bottom:0;left:0;width:100%;height:17%;border-radius:50%;background:linear-gradient(#c5b495,#f5ead6 45%,#a28d6d);border:3px solid #b5a488;z-index:3}
+.chocolate{width:43px;height:35px;background:linear-gradient(140deg,#9b552c,#4b2111);border:3px solid #c48650;border-radius:9px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);box-shadow:inset 0 3px 4px #e5a56a55,0 5px 8px #2b150c77;display:none;z-index:4}
+.chocolate:after{content:"";position:absolute;left:8px;top:7px;width:7px;height:5px;border-radius:50%;background:#e2a36e}
+#status{text-align:center;padding:5px;font-size:15px;min-height:30px}
+#bottom{display:flex;justify-content:center;gap:12px;padding:5px}
+.small{background:#59402f;color:white;border:1px solid #947052}
+#result{display:none}
+.resultBox h2{font-size:34px;color:#ffc47d;margin:8px 0 20px}
+.resultBox p{font-size:18px;line-height:2}
+.resultButton{background:#d58b45;color:#25170e;width:100%;font-weight:bold;margin-top:18px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>شکلات زیر لیوانی</h1>
+<p>شکلات را پیدا کن!</p>
+</header>
+
+<div id="menu">
+ <div class="menuBox">
+  <h2>شکلات زیر لیوانی</h2>
+  <p>درجه سختی را انتخاب کن</p>
+  <div class="difficulties">
+   <button class="level active" data-level="easy">Easy</button>
+   <button class="level" data-level="medium">Medium</button>
+   <button class="level" data-level="hard">Hard</button>
+   <button class="level" data-level="big">Big Hard</button>
+  </div>
+  <button class="start" id="start">شروع بازی</button>
+ </div>
+</div>
+
+<div id="gameArea">
+ <div class="table">
+  <div id="chocolateAlone"></div>
+  <div id="cups"></div>
+ </div>
+</div>
+<div id="status">برای شروع بازی آماده شو</div>
+<div id="bottom"><button class="small" id="score">امتیاز: ۰</button></div>
+
+<div id="result">
+ <div class="resultBox">
+  <h2 id="resultTitle">تبریکک!</h2>
+  <p id="resultMessage"></p>
+  <p id="resultScore"></p>
+  <button class="resultButton" id="backToLevels">شروع دوباره / انتخاب سطح</button>
+ </div>
+</div>
+
+<script>
+const cupsBox=document.getElementById("cups");
+const chocolateAlone=document.getElementById("chocolateAlone");
+const menu=document.getElementById("menu");
+const statusText=document.getElementById("status");
+const scoreText=document.getElementById("score");
+const result=document.getElementById("result");
+
+let level="easy";
+let score=0;
+let busy=false;
+let finished=false;
+let cups=[];
+let targetCup=null;
+let lastTargetIndex=-1;
+let roundToken=0;
+
+const settings={
+ easy:{moves:3,speed:1100},
+ medium:{moves:6,speed:850},
+ hard:{moves:10,speed:650},
+ big:{moves:15,speed:480}
+};
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+
+document.querySelectorAll(".level").forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll(".level").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  level=btn.dataset.level;
+ };
+});
+
+function updateScore(){
+ scoreText.textContent="امتیاز: "+score;
+}
+
+function positions(){
+ return [
+  {left:"20%",top:"50%"},
+  {left:"50%",top:"50%"},
+  {left:"80%",top:"50%"}
+ ];
+}
+
+function setPosition(cup,index){
+ const p=positions()[index];
+ cup.style.left=p.left;
+ cup.style.top=p.top;
+}
+
+function makeCups(){
+ cupsBox.innerHTML="";
+ cups=[];
+ for(let i=0;i<3;i++){
+  const cup=document.createElement("div");
+  cup.className="cup";
+  cup.innerHTML=`<div class="chocolate"></div><div class="cupBody"></div><div class="cupBase"></div><div class="cupRim"></div>`;
+  cup.onclick=()=>choose(cup);
+  cupsBox.appendChild(cup);
+  cups.push(cup);
+  setPosition(cup,i);
+ }
+}
+
+async function start(){
+ menu.style.display="none";
+ result.style.display="none";
+ score=0;
+ lastTargetIndex=-1;
+ updateScore();
+ await newRound();
+}
+
+async function newRound(){
+ const token=++roundToken;
+ busy=true;
+ finished=false;
+ result.style.display="none";
+ makeCups();
+
+ chocolateAlone.style.opacity="1";
+ chocolateAlone.style.display="block";
+ cups.forEach(c=>c.style.opacity="0");
+ statusText.textContent="جای شکلات را به خاطر بسپار!";
+ await wait(1200);
+ if(token!==roundToken)return;
+
+ statusText.textContent="لیوان ها وارد می شوند...";
+ chocolateAlone.style.opacity="0";
+ await wait(350);
+ if(token!==roundToken)return;
+
+ let targetIndex;
+ do{
+  targetIndex=Math.floor(Math.random()*3);
+ }while(targetIndex===lastTargetIndex);
+ lastTargetIndex=targetIndex;
+
+ targetCup=cups[targetIndex];
+ targetCup.querySelector(".chocolate").style.display="block";
+
+ cups.forEach(c=>c.style.opacity="1");
+ await wait(850);
+ if(token!==roundToken)return;
+
+ chocolateAlone.style.display="none";
+ targetCup.querySelector(".chocolate").style.display="none";
+
+ statusText.textContent="حرکت لیوان ها را دنبال کن";
+ await wait(400);
+ if(token!==roundToken)return;
+
+ await shuffle(settings[level].moves,settings[level].speed,token);
+ if(token!==roundToken)return;
+
+ busy=false;
+ statusText.textContent="لیوان شکلات را انتخاب کن";
+}
+
+async function swap(a,b,speed){
+ const first=cups[a];
+ const second=cups[b];
+
+ const oldA=positions()[a];
+ const oldB=positions()[b];
+
+ // حرکت همزمان و نرم به جایگاه یکدیگر
+ first.style.transitionDuration=speed+"ms";
+ second.style.transitionDuration=speed+"ms";
+
+ first.style.left=oldB.left;
+ first.style.top=oldB.top;
+ second.style.left=oldA.left;
+ second.style.top=oldA.top;
+
+ await wait(speed+80);
+
+ // ثبت جایگاه های جدید در آرایه
+ cups[a]=second;
+ cups[b]=first;
+}
+
+async function shuffle(total,speed,token){
+ for(let i=0;i<total;i++){
+  if(token!==roundToken)return;
+  let a=Math.floor(Math.random()*3);
+  let b=Math.floor(Math.random()*3);
+  while(a===b)b=Math.floor(Math.random()*3);
+  await swap(a,b,speed);
+  await wait(180);
+ }
+}
+
+function choose(cup){
+ if(busy||finished)return;
+ finished=true;
+ busy=true;
+
+ const won=cup===targetCup;
+ if(won){
+  score+=10;
+  document.getElementById("resultTitle").textContent="تبریکک!";
+  document.getElementById("resultMessage").textContent="آفرین! شکلات رو پیدا کردی!";
+ }else{
+  document.getElementById("resultTitle").textContent="این بار نشد!";
+  document.getElementById("resultMessage").textContent="شکلات زیر یک لیوان دیگه بود!";
+ }
+
+ updateScore();
+ cups.forEach(c=>c.querySelector(".chocolate").style.display="none");
+ targetCup.querySelector(".chocolate").style.display="block";
+
+ document.getElementById("resultScore").textContent="امتیاز: "+score;
+ setTimeout(()=>{
+  result.style.display="flex";
+ },700);
+}
+
+document.getElementById("start").onclick=start;
+
+document.getElementById("backToLevels").onclick=()=>{
+ roundToken++;
+ busy=true;
+ result.style.display="none";
+ menu.style.display="flex";
+ chocolateAlone.style.display="none";
+ chocolateAlone.style.opacity="1";
+ cupsBox.innerHTML="";
+ cups=[];
+ statusText.textContent="برای شروع بازی آماده شو";
+};
+
+makeCups();
+</script>
+</body>
+</html>
